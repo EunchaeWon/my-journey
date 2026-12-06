@@ -615,8 +615,8 @@ const PFX=(()=>{let cv=null,gl=null,bufP=null,bufA=null,bufB=null,L={},n=0,raf=0
   g.fillStyle='#04060c';g.fillRect(0,0,cols,rows);const sc=IMG[i].fit==='cover'?Math.max(cols/img.naturalWidth,rows/img.naturalHeight):Math.min(cols/img.naturalWidth,rows*.86/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc;
   g.drawImage(img,(cols-w)/2,(rows-h)/2,w,h);const d=g.getImageData(0,0,cols,rows).data,F=new Float32Array(cols*rows*3);for(let k=0,o=0;k<d.length;k+=4){F[o++]=d[k]/255;F[o++]=d[k+1]/255;F[o++]=d[k+2]/255}return cache[i]=F}
  function setCol(buf,F){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,F,gl.DYNAMIC_DRAW)}
- function build(){const W=innerWidth,Hh=innerHeight,dpr=Math.min(devicePixelRatio||1,2),k=W+'x'+Hh+'x'+dpr;if(k===key)return;key=k;cache=[];
-  const step=Math.max(2,Math.ceil(Math.sqrt(W*Hh/600000))),cols=Math.ceil(W/step),rows=Math.ceil(Hh/step);grid={cols,rows};n=cols*rows;
+ function build(){const W=innerWidth,Hh=innerHeight,dpr=Math.min(devicePixelRatio||1,1.5),k=W+'x'+Hh+'x'+dpr;if(k===key)return;key=k;cache=[];
+  const step=Math.max(5,Math.ceil(Math.sqrt(W*Hh/60000))),cols=Math.ceil(W/step),rows=Math.ceil(Hh/step);grid={cols,rows};n=cols*rows;
   cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);gl.viewport(0,0,cv.width,cv.height);
   const D=new Float32Array(n*4);let o=0;for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){D[o++]=(x+.5)*step;D[o++]=(y+.5)*step;D[o++]=Math.random();D[o++]=Math.random()}
   gl.bindBuffer(gl.ARRAY_BUFFER,bufP);gl.bufferData(gl.ARRAY_BUFFER,D,gl.STATIC_DRAW);
