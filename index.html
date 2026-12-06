@@ -99,6 +99,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 #start{position:fixed;inset:0;display:flex;align-items:center;padding:24px max(6vw,20px) 24px max(14vw,28px);pointer-events:none;background:linear-gradient(90deg,rgba(4,6,12,.88),rgba(4,6,12,.35) 48%,rgba(4,6,12,0) 70%);transition:opacity 1s}
 .sin{pointer-events:auto;max-width:520px}
 #start .sin>*{opacity:.38}
+#start .sin>.ghost{transition:opacity .3s}#start .sin>.ghost:hover,#start .sin>#sndc.ring{opacity:.85}
+#sndc .bl{display:inline-block;transform-origin:50% 12%}
+#sndc.ring .bl{animation:bellr .16s ease-in-out 16 alternate}
+@keyframes bellr{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+.snote{position:fixed;z-index:60;pointer-events:none;color:#ffe3a3;font:16px/1 Inter,sans-serif;text-shadow:0 0 6px rgba(255,214,140,.85);animation:snup 1.7s ease-out both}
+@keyframes snup{0%{opacity:0;transform:translate(0,0) scale(.6)}18%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-74px) scale(1.15) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){#sndc.ring .bl{animation:none}.snote{display:none}}
 
 /* start text: thin sketch-line lettering, same hand as the background lines */
 #start h1{font-size:0;line-height:0;margin:0 0 6px;background:none;filter:none;-webkit-text-fill-color:initial}
@@ -311,6 +318,7 @@ kbd{font:500 13px Inter,sans-serif;border:1px solid var(--line);border-radius:6p
     <p class="hint">Click the hexagon to start</p>
     <button class="ghost" id="glitz" aria-pressed="true" style="margin-top:14px;min-height:36px;font-size:13px">✦ Glitter off</button>
     <button class="ghost" id="fsb" style="margin:14px 0 0 8px;min-height:36px;font-size:13px">⛶ Fullscreen</button>
+    <button class="ghost" id="sndc" aria-label="Sound check: plays a short Christmas jingle" style="margin:14px 0 0 8px;min-height:36px;font-size:13px"><span class="bl" aria-hidden="true">🔔</span> Sound check</button>
   </div>
 </section>
 
@@ -727,6 +735,22 @@ function reset(){clearCities();started=false;window.bgFade&&window.bgFade(1);try
  const tog=()=>{try{if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=can.call(de);if(r&&r.catch)r.catch(()=>{fb.textContent='Fullscreen: press F11'})}}catch(e){fb.textContent='Fullscreen: press F11'}};
  if(!can)fb.style.display='none';fb.onclick=tog;
  const upd=()=>{fb.textContent=isFs()?'⛶ Exit fullscreen':'⛶ Fullscreen'};document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}}
+
+/* sound check: a tiny music-box "Jingle Bells" (public domain, 1857) with sleigh bells; plays even when muted */
+{const sb=$('#sndc');if(sb){let busy=0;
+ const play=()=>{const c=actx();if(!c)return 0;if(c.state==='suspended')c.resume().catch(()=>{});
+  const cp=c.createDynamicsCompressor(),out=c.createGain();out.gain.value=.9;out.connect(cp).connect(c.destination);const t0=c.currentTime+.06;
+  const env=(g,t,v,a,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)};
+  const note=(t,f,d,v)=>[[1,1,'sine'],[2,.3,'sine'],[3.98,.1,'sine'],[1,.25,'triangle']].forEach(([m,a,ty])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f*m;env(g,t,v*a,.004,Math.max(.3,d*2.4)/(m>1?m*.7:1));o.connect(g).connect(out);o.start(t);o.stop(t+d*2.6+.15)});
+  const shake=(t,v)=>{const n=c.createBufferSource();n.buffer=noise(c);const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=6800;const g=c.createGain();env(g,t,v,.004,.11);n.connect(f).connect(g).connect(out);n.start(t,Math.random());n.stop(t+.14);
+   for(let i=0;i<4;i++){const o=c.createOscillator(),g2=c.createGain(),tt=t+Math.random()*.03;o.frequency.value=3400+Math.random()*3600;env(g2,tt,v*.32,.002,.08+Math.random()*.07);o.connect(g2).connect(out);o.start(tt);o.stop(tt+.2)}};
+  const q=.18,E=659.25,G=783.99,C=523.25,D=587.33;
+  [[0,E,q],[1,E,q],[2,E,2*q],[4,E,q],[5,E,q],[6,E,2*q],[8,E,q],[9,G,q],[10,C,1.5*q],[11.5,D,.5*q],[12,E,4*q]].forEach(([o,f,d])=>note(t0+o*q,f,d,.15));
+  note(t0+12*q,E*2,3*q,.05);
+  for(let i=0;i<=24;i++)shake(t0+i*q/2,i%2?.045:.085);shake(t0+12.5*q,.06);shake(t0+13*q,.1);
+  setTimeout(()=>{try{out.disconnect();cp.disconnect()}catch(e){}},5000);return 1};
+ const pop=()=>{const r=sb.getBoundingClientRect();['♪','❄','♫','✦','❅','♪'].forEach((s,i)=>{const e=document.createElement('span');e.className='snote';e.textContent=s;e.style.left=(r.left+r.width*(.12+.76*Math.random()))+'px';e.style.top=(r.top-6)+'px';e.style.setProperty('--dx',(Math.random()*64-32)+'px');e.style.setProperty('--r',(Math.random()*70-35)+'deg');e.style.animationDelay=(i*.36)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),1800+i*360)})};
+ sb.onclick=e=>{e.stopPropagation();if(busy)return;busy=1;if(play()){sb.classList.add('ring');pop()}setTimeout(()=>{busy=0;sb.classList.remove('ring')},2900)}}}
 
 /* hand-sketched constellation title */
 function sketchTitle(){const h=document.querySelector('#start h1');if(!h)return;
