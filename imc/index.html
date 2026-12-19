@@ -152,6 +152,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 .pick #gl{cursor:pointer}
 @media(max-width:700px),(orientation:portrait){#start{align-items:flex-start;padding-top:9vh;background:linear-gradient(180deg,rgba(4,6,12,.9),rgba(4,6,12,0) 55%)}}
 #start.gone{opacity:0;pointer-events:none}
+#start.gone,#start.gone *{pointer-events:none!important}/* hidden start text must not swallow station clicks */
+.st .ledglow,.st .rays,.st .ledhot{pointer-events:none}
 h1{font:700 clamp(40px,6.2vw,80px)/1.02 'Chakra Petch',Unbounded,sans-serif;letter-spacing:.05em;text-transform:uppercase;margin:0 0 14px;text-wrap:balance;background:linear-gradient(180deg,#fff 15%,#d6ecff 55%,#9fc3ea 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(150,200,255,.35))}
 .sub{color:var(--dim);font-size:17px;margin:0 0 30px}
 .btn{font:600 16px Inter,sans-serif;color:var(--bg);background:var(--ink);border:0;border-radius:999px;min-height:48px;padding:0 30px;cursor:pointer}
