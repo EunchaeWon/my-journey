@@ -316,7 +316,7 @@ kbd{font:500 13px Inter,sans-serif;border:1px solid var(--line);border-radius:6p
     <h1 aria-label="Eunchae Won"><span class="vh">Eunchae Won</span></h1>
     <p class="sub">Meine Reise – eine interaktive Collage</p>
     <p class="hint">Zum Starten auf das Sechseck klicken</p>
-    <button class="ghost" id="glitz" aria-pressed="true" style="margin-top:14px;min-height:36px;font-size:13px">✦ Glitzer aus</button>
+    <button class="ghost" id="glitz" aria-pressed="true" title="Für Bildschirmfreigabe (Teams): Glitzer und Nebel aus" style="margin-top:14px;min-height:36px;font-size:13px">✦ Effekte aus</button>
     <button class="ghost" id="fsb" style="margin:14px 0 0 8px;min-height:36px;font-size:13px">⛶ Vollbild</button>
     <button class="ghost" id="sndc" aria-label="Soundcheck: spielt eine kurze Weihnachtsmelodie" style="margin:14px 0 0 8px;min-height:36px;font-size:13px"><span class="bl" aria-hidden="true">🔔</span> Soundcheck</button>
   </div>
@@ -946,7 +946,7 @@ if(typeof THREE==='undefined'){H.classList.add('fallback')}else{
   const p=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);p.frustumCulled=false;p.renderOrder=-5;sc.add(p);return p})();
  const glit={set visible(v){flakes.visible=v;dust.visible=v}};
  let glitOn=true;try{glitOn=localStorage.getItem('reise-glitzer')!=='0'}catch(e){}
- const gb=$('#glitz');const setGlit=on=>{glitOn=on;glit.visible=on;if(gb){gb.textContent=on?'✦ Glitzer aus':'✧ Glitzer an';gb.setAttribute('aria-pressed',on)}try{localStorage.setItem('reise-glitzer',on?'1':'0')}catch(e){}};
+ const gb=$('#glitz');const setGlit=on=>{glitOn=on;glit.visible=on;if(gb){gb.textContent=on?'✦ Effekte aus':'✧ Effekte an';gb.setAttribute('aria-pressed',on)}try{localStorage.setItem('reise-glitzer',on?'1':'0')}catch(e){}};
  setGlit(glitOn);if(gb)gb.onclick=()=>setGlit(!glitOn);addEventListener('keydown',e=>{if((e.key==='g'||e.key==='G')&&!(e.target.closest&&e.target.closest('input')))setGlit(!glitOn)});
  addEventListener('resize',()=>{flakes.material.uniforms.uPx.value=dust.material.uniforms.uPx.value=pxNow()});
  /* states */
@@ -974,7 +974,7 @@ if(typeof THREE==='undefined'){H.classList.add('fallback')}else{
   const top=.032*7;cam.position.set(0,0,st.z+top);
   wa+=((mode==='map'||reduce?0:1)-wa)*Math.min(1,dt*2.5);{wT+=dt;const u=(wT/24)%1;let wx,wz;if(u<.75){const v=u/.75;wx=-1+.09*(1-Math.cos(6.2832*2*v))/2;wz=-1+.09*(1-Math.cos(6.2832*3*v))/2}else{const e=(1-Math.cos(6.2832*(u-.75)/.25))/2;wx=-1+e;wz=-1+1.6*e}tilt.rotation.x=st.tilt+wx*.12*wa;tilt.rotation.z=wz*.1*wa}spin.rotation.y=spinA;tilt.position.set(st.x,st.y+(mode==='start'?Math.sin(t*.8)*.12:0),0);
   const ae=1-(1-appear)**3;tilt.scale.setScalar(.6+.4*ae);
-  clearU.value+=((mode==='start'&&!tw?1:0)-clearU.value)*Math.min(1,dt*1.6);const fo=st.op*ae;fadeU.value=fo;timeU.value=t;fogU.uT.value=t;fogU.uO.value=fo;snowU.uT.value=t;snowU.uO.value=fo;snowU.uA.value=cam.aspect;capMat.opacity=fo*GA.cap;sideMat.opacity=fo*GA.side;
+  clearU.value+=((mode==='start'&&!tw?1:0)-clearU.value)*Math.min(1,dt*1.6);const fo=st.op*ae;fadeU.value=fo;timeU.value=t;if(glitOn){fogU.uT.value=t;snowU.uT.value=t}/* effects off: fog stands still, easier for screen sharing */fogU.uO.value=fo;snowU.uO.value=fo;snowU.uA.value=cam.aspect;capMat.opacity=fo*GA.cap;sideMat.opacity=fo*GA.side;
   for(const o of snows){const u=o.userData;u.ang+=dt*u.sp;o.position.set(u.bx+Math.sin(t*u.fx+u.ph)*.5,u.by+Math.sin(t*u.fy+u.ph*2)*.1,u.bz+Math.cos(t*u.fz+u.ph*.7)*.5);o.quaternion.copy(u.lean).multiply(new THREE.Quaternion().setFromAxisAngle(u.ax,u.ang));u.fm.opacity=fo*u.k;o.visible=fo>.01}
   sideMat.emissiveIntensity=.45+Math.sin(t*1.5)*.06+(mode==='fin'?.35:0);
   const zm=ST.map().z,zn=clamp((zm*2.6-st.z)/(zm*1.4));
