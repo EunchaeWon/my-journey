@@ -641,7 +641,8 @@ function ledOn(i){const st=stEls[i],x=S[i].x,y=S[i].y;
   c.animate([{transform:'scale(1)',opacity:0},{transform:'scale(1.4)',opacity:.95,offset:.08},{transform:'scale(16)',opacity:0}],{duration:1900,delay:620+k*380,easing:'cubic-bezier(.2,.6,.3,1)',fill:'both'}).finished.then(()=>g.remove(),()=>g.remove())}
  setTimeout(()=>{for(let n=0;n<26;n++){const c=document.createElementNS(NS,'circle'),a=Math.random()*Math.PI*2,d=24+Math.random()*60;c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',(1+Math.random()*1.8).toFixed(1));c.setAttribute('class','gold');sparks.appendChild(c);
   c.animate([{opacity:1,transform:'translate(0,0)'},{opacity:0,transform:`translate(${(Math.cos(a)*d).toFixed(1)}px,${(Math.sin(a)*d).toFixed(1)}px)`}],{duration:900+Math.random()*700,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.then(()=>c.remove(),()=>c.remove())}},620)}
-function travelDur(from,to){const old=Math.min(from,to)>=L[3]-1,dist=Math.abs(to-from);if(!reduce&&Math.min(from,to)>=L[4]-1)return Math.max(5000,dist*40);return reduce?10:old?Math.min(9000,Math.max(5200,dist*9)):Math.min(9000,Math.max(5400,dist*9.5))}
+const SPD=1.2;/* travel speed: 1.2x faster than before */
+function travelDur(from,to){if(reduce)return 10;const old=Math.min(from,to)>=L[3]-1,dist=Math.abs(to-from);let d;if(Math.min(from,to)>=L[4]-1)d=Math.max(5000,dist*40);else d=old?Math.min(9000,Math.max(5200,dist*9)):Math.min(9000,Math.max(5400,dist*9.5));return Math.round(d/SPD)}
 function travel(from,to){return new Promise(res=>{if(from===to){place(to,1);return res()}
  const old=Math.min(from,to)>=L[3]-1,dist=Math.abs(to-from);
  const dur=travelDur(from,to),t0=performance.now(),dir=to>from?1:-1;sigStart(from);
