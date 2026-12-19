@@ -316,7 +316,7 @@ kbd{font:500 13px Inter,sans-serif;border:1px solid var(--line);border-radius:6p
     <h1 aria-label="Eunchae Won"><span class="vh">Eunchae Won</span></h1>
     <p class="sub">Meine Reise – eine interaktive Collage</p>
     <p class="hint">Zum Starten auf das Sechseck klicken</p>
-    <button class="ghost" id="glitz" aria-pressed="true" title="Für Bildschirmfreigabe (Teams): Glitzer und Nebel aus" style="margin-top:14px;min-height:36px;font-size:13px">✦ Effekte aus</button>
+    <button class="ghost" id="glitz" aria-pressed="true" title="Für Bildschirmfreigabe (Teams): ruhigere Hintergründe" style="margin-top:14px;min-height:36px;font-size:13px">✦ Effekte aus</button>
     <button class="ghost" id="fsb" style="margin:14px 0 0 8px;min-height:36px;font-size:13px">⛶ Vollbild</button>
     <button class="ghost" id="sndc" aria-label="Soundcheck: spielt eine kurze Weihnachtsmelodie" style="margin:14px 0 0 8px;min-height:36px;font-size:13px"><span class="bl" aria-hidden="true">🔔</span> Soundcheck</button>
   </div>
@@ -548,12 +548,12 @@ function setAvatar(){const u=url('me');document.querySelectorAll('.av').forEach(
 
 /* ---------- Karlsruhe background: each photo starts as big square pixels and sharpens into the real image ---------- */
 const ASC=(()=>{let cv=null,g=null,sm=null,sg=null,raf=0,on=false,t0=0,tok=0,IM=[],key='',W=0,Hh=0,dpr=1,MODE='pixel',RAW=new Set(),AC=new Map();
- const A=.7,RZ=4,HD=1,DS=1,P=A+RZ+HD+DS;
+ const A=.7,RZ0=4,HD0=1,DS=1;
  const ez=x=>{x=Math.max(0,Math.min(1,x));return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
  function cover(img,w,h){const s=Math.max(w/img.naturalWidth,h/img.naturalHeight);return [(w-img.naturalWidth*s)/2,(h-img.naturalHeight*s)/2,img.naturalWidth*s,img.naturalHeight*s]}
  function build(){const d=Math.min(devicePixelRatio||1,MODE==='ascii'?1.25:1.5),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d),k=w+'x'+h;if(k===key)return;key=k;dpr=d;W=w;Hh=h;cv.width=w;cv.height=h;AC.clear()}
  /* ps = size of one square pixel in screen pixels; 1 means the sharp photo */
- function layer(img,ps,alpha,sc){if(alpha<=.003)return;g.save();g.globalAlpha=alpha;g.translate(W/2,Hh/2);g.scale(sc,sc);g.translate(-W/2,-Hh/2);
+ function layer(img,ps,alpha,sc){if(alpha<=.003)return;if(window.CALM)ps=Math.max(1,Math.round(ps));g.save();g.globalAlpha=alpha;g.translate(W/2,Hh/2);g.scale(sc,sc);g.translate(-W/2,-Hh/2);
   if(ps<=1.05){g.imageSmoothingEnabled=true;const [x,y,w,h]=cover(img,W,Hh);g.drawImage(img,x,y,w,h)}
   else{const cw=Math.max(1,Math.ceil(W/ps)),ch=Math.max(1,Math.ceil(Hh/ps));if(sm.width!==cw||sm.height!==ch){sm.width=cw;sm.height=ch}
    sg.imageSmoothingEnabled=true;sg.clearRect(0,0,cw,ch);const [x,y,w,h]=cover(img,cw,ch);sg.drawImage(img,x,y,w,h);
@@ -570,10 +570,10 @@ const ASC=(()=>{let cv=null,g=null,sm=null,sg=null,raf=0,on=false,t0=0,tok=0,IM=
   AC.set(img,c);if(AC.size>4)AC.delete(AC.keys().next().value);return c}
  function alayer(img,alpha,sc){if(alpha<=.003)return;const c=asciiOf(img);g.save();g.globalAlpha=alpha;g.translate(W/2,Hh/2);g.scale(sc,sc);g.translate(-W/2,-Hh/2);
   if(c===img){const [x,y,w,h]=cover(img,W,Hh);g.drawImage(img,x,y,w,h)}else g.drawImage(c,0,0);g.restore()}
- function aframe(t){const N=IM.length,k=Math.floor(t/AP),u=t-k*AP,i=k%N,j=(k+1)%N,sc=1+.025*(u/AP),fl=.94+Math.random()*.06;
+ function aframe(t){const N=IM.length,k=Math.floor(t/AP),u=t-k*AP,i=k%N,j=(k+1)%N,sc=window.CALM?1:1+.025*(u/AP),fl=window.CALM?1:.94+Math.random()*.06;
   g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,Hh);
   if(u<AH)alayer(IM[i],(k===0?ez(u/.8):1)*fl,sc);else{const e=ez((u-AH)/AX);alayer(IM[i],(1-e)*fl,sc);alayer(IM[j],e*fl,1)}}
- function frame(now){if(!on)return;raf=requestAnimationFrame(frame);if(MODE==='ascii'){aframe((now-t0)/1000);return}const t=(now-t0)/1000,N=IM.length,k=Math.floor(t/P),u=t-k*P,i=k%N,j=(k+1)%N,sc=1+.03*(u/P),PM=Math.round(Math.min(W,Hh)/28);
+ function frame(now){if(!on)return;raf=requestAnimationFrame(frame);if(MODE==='ascii'){aframe((now-t0)/1000);return}const C=!!window.CALM,RZ=C?1.2:RZ0,HD=C?6:HD0,P=A+RZ+HD+DS;/* effects off: short resolve, long still hold (screen sharing) */const t=(now-t0)/1000,N=IM.length,k=Math.floor(t/P),u=t-k*P,i=k%N,j=(k+1)%N,sc=C?1:1+.03*(u/P),PM=Math.round(Math.min(W,Hh)/28);
   g.globalAlpha=1;g.fillStyle='#04060c';g.fillRect(0,0,W,Hh);
   const fin=k===0?ez(u/.4):1;
   if(u<A)layer(IM[i],PM,fin,sc);
@@ -590,14 +590,14 @@ const ASC=(()=>{let cv=null,g=null,sm=null,sg=null,raf=0,on=false,t0=0,tok=0,IM=
 /* ---------- Seoul background as live particles: every pixel of the photo becomes a point (WebGL) ---------- */
 const PFX=(()=>{let cv=null,gl=null,bufP=null,bufA=null,bufB=null,L={},n=0,raf=0,on=false,t0=0,key='',tok=0,mx=-1e4,my=-1e4,IMG=[],IP=null,shown=false,grid=null,cache=[],segK=-2;
  const VS=`attribute vec2 aP;attribute vec3 aA;attribute vec3 aB;attribute vec2 aR;
- uniform vec2 uRes,uM;uniform float uT,uA,uMix,uScat,uSize;varying vec3 vC;varying float vF;
+ uniform vec2 uRes,uM;uniform float uT,uA,uMix,uScat,uSize,uCalm;varying vec3 vC;varying float vF;
  void main(){vec3 c=mix(aA,aB,uMix);float lum=dot(c,vec3(.299,.587,.114));
   float d=aR.x*.9+aP.x/uRes.x*.6+aP.y/uRes.y*.25,k=clamp((uA-d)/1.6,0.,1.),e=1.-pow(1.-k,3.);
   float ang=aR.y*6.2832+sin(aP.y*.006)*2.;vec2 p=mix(aP+vec2(cos(ang),sin(ang))*(260.+aR.x*700.)-vec2(0.,120.),aP,e);
   float fa=sin(aP.x*.0045+uT*.35)*2.6+cos(aP.y*.0052-uT*.27)*2.6+aR.x*1.5;
   p+=vec2(cos(fa),sin(fa))*uScat*(40.+aR.y*260.);
-  p+=vec2(sin(uT*.9+aP.y*.021+aR.x*6.28),cos(uT*.7+aP.x*.017+aR.y*6.28))*(.6+lum*2.2);
-  p.y-=lum*5.*sin(aP.x*.012-uT*1.4)*(1.-uScat);
+  p+=vec2(sin(uT*.9+aP.y*.021+aR.x*6.28),cos(uT*.7+aP.x*.017+aR.y*6.28))*(.6+lum*2.2)*(1.-uCalm);
+  p.y-=lum*5.*sin(aP.x*.012-uT*1.4)*(1.-uScat)*(1.-uCalm);
   vec2 dm=p-uM;float r=length(dm);p+=(r>.001?dm/r:vec2(0.))*smoothstep(150.,0.,r)*46.;
   vec2 q=p/uRes*2.-1.;gl_Position=vec4(q.x,-q.y,0.,1.);
   gl_PointSize=max(1.,uSize*(1.-uScat*.45)*(.7+lum*.4));
@@ -607,7 +607,7 @@ const PFX=(()=>{let cv=null,gl=null,bufP=null,bufA=null,bufB=null,L={},n=0,raf=0
   gl=cv.getContext('webgl',{antialias:false,alpha:false});if(!gl)return false;
   const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error('link');gl.useProgram(pr);
-  for(const a of['aP','aA','aB','aR'])L[a]=gl.getAttribLocation(pr,a);for(const u of['uRes','uM','uT','uA','uMix','uScat','uSize'])L[u]=gl.getUniformLocation(pr,u);
+  for(const a of['aP','aA','aB','aR'])L[a]=gl.getAttribLocation(pr,a);for(const u of['uRes','uM','uT','uA','uMix','uScat','uSize','uCalm'])L[u]=gl.getUniformLocation(pr,u);
   bufP=gl.createBuffer();bufA=gl.createBuffer();bufB=gl.createBuffer();
   addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});document.addEventListener('pointerleave',()=>{mx=my=-1e4});
   addEventListener('resize',()=>{clearTimeout(init.rt);init.rt=setTimeout(()=>{if(on){build();segK=-2}},200)});return true}
@@ -630,7 +630,7 @@ const PFX=(()=>{let cv=null,gl=null,bufP=null,bufA=null,bufB=null,L={},n=0,raf=0
  function frame(now){if(!on)return;raf=requestAnimationFrame(frame);const t=(now-t0)/1000,N=IMG.length;let mix=0,scat=0,k=-1;
   if(t>FIRST){k=Math.floor((t-FIRST)/P);const ts=t-FIRST-k*P;scat=ts<1.1?sm(ts/1.1):1-sm((ts-1.1)/1.9);mix=sm((ts-.5)/1.2)}
   if(k!==segK){segK=k;const a=Math.max(0,k)%N;bindAB(a,(a+1)%N)}
-  gl.uniform1f(L.uT,t);gl.uniform1f(L.uA,t);gl.uniform1f(L.uMix,mix);gl.uniform1f(L.uScat,scat);gl.uniform2f(L.uM,mx,my);
+  gl.uniform1f(L.uT,t);gl.uniform1f(L.uA,t);gl.uniform1f(L.uMix,mix);gl.uniform1f(L.uScat,scat);gl.uniform1f(L.uCalm,window.CALM?1:0);gl.uniform2f(L.uM,mx,my);
   gl.clearColor(4/255,6/255,12/255,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,n);
   if(!shown){shown=true;const sl=document.querySelector('#sceneIn .slides');if(sl)sl.style.visibility='hidden'}}
  function load(){if(IP)return IP;const list=[['assets/seoul-hero1.jpg','cover'],['assets/seoul-hero2.jpg','cover']];
@@ -946,7 +946,7 @@ if(typeof THREE==='undefined'){H.classList.add('fallback')}else{
   const p=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);p.frustumCulled=false;p.renderOrder=-5;sc.add(p);return p})();
  const glit={set visible(v){flakes.visible=v;dust.visible=v}};
  let glitOn=true;try{glitOn=localStorage.getItem('reise-glitzer')!=='0'}catch(e){}
- const gb=$('#glitz');const setGlit=on=>{glitOn=on;glit.visible=on;if(gb){gb.textContent=on?'✦ Effekte aus':'✧ Effekte an';gb.setAttribute('aria-pressed',on)}try{localStorage.setItem('reise-glitzer',on?'1':'0')}catch(e){}};
+ const gb=$('#glitz');const setGlit=on=>{glitOn=on;window.CALM=!on;glit.visible=on;if(gb){gb.textContent=on?'✦ Effekte aus':'✧ Effekte an';gb.setAttribute('aria-pressed',on)}try{localStorage.setItem('reise-glitzer',on?'1':'0')}catch(e){}};
  setGlit(glitOn);if(gb)gb.onclick=()=>setGlit(!glitOn);addEventListener('keydown',e=>{if((e.key==='g'||e.key==='G')&&!(e.target.closest&&e.target.closest('input')))setGlit(!glitOn)});
  addEventListener('resize',()=>{flakes.material.uniforms.uPx.value=dust.material.uniforms.uPx.value=pxNow()});
  /* states */
